@@ -5,20 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>O Tempo, a Computação e o Fóton</title>
   
-  <!-- Biblioteca PDF.js completa -->
-<!-- 1. Carrega a biblioteca principal do PDF.js (v3.11.174) -->
-<script src="pdf.min.js"></script>
-<script>
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
-</script>
-
-
-<!-- 3. Seu código que usa pdfjsLib vem AQUI EMBAIXO -->
-
-
-  
-  <!-- Fonte moderna -->
-  <link href="https://googleapis.com" rel="stylesheet">
+  <!-- Biblioteca PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
     :root {
@@ -237,8 +225,8 @@
   <script>
     const CAMINHO_DO_PDF = 'texto_tecnologico.pdf'; 
 
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 
-      'https://cloudflare.com';
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
     let pdfDoc = null;
     let currentScale = 1.25;
