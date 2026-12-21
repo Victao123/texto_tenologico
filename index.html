@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>O Tempo, a Computação e o Fóton</title>
   
-  <!-- Biblioteca PDF.js (Mozilla) -->
+  <!-- Biblioteca PDF.js completa -->
   <script src="https://cloudflare.com"></script>
   
   <!-- Fonte moderna -->
@@ -39,7 +39,6 @@
       overflow: hidden;
     }
 
-    /* Cabeçalho / Barra Superior */
     header {
       background: linear-gradient(90deg, var(--bg-panel) 0%, #0a192f 100%);
       border-bottom: 1px solid var(--border-color);
@@ -72,7 +71,6 @@
       color: var(--aqua);
     }
 
-    /* Controles de Navegação e Zoom */
     .controls {
       display: flex;
       align-items: center;
@@ -131,7 +129,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Área de Leitura */
     main {
       flex: 1;
       overflow-y: auto;
@@ -187,15 +184,13 @@
       font-size: 1rem;
       text-align: center;
       padding: 20px;
+      line-height: 1.6;
     }
 
     @media (max-width: 768px) {
       header {
         flex-wrap: wrap;
         padding: 10px 14px;
-      }
-      .brand-subtitle {
-        display: none;
       }
     }
   </style>
@@ -220,7 +215,6 @@
       <button id="zoom-in" title="Aumentar Zoom">+</button>
     </div>
 
-    <!-- Botão opcional para o visitante baixar o PDF -->
     <a id="download-link" href="texto_tecnologico.pdf" download class="download-btn">
       Baixar PDF
     </a>
@@ -232,7 +226,6 @@
   </main>
 
   <script>
- 
     const CAMINHO_DO_PDF = 'texto_tecnologico.pdf'; 
 
     pdfjsLib.GlobalWorkerOptions.workerSrc = 
@@ -249,7 +242,6 @@
     const statusMsg = document.getElementById('status-msg');
     document.getElementById('download-link').href = CAMINHO_DO_PDF;
 
-    // Carrega o PDF automaticamente ao abrir o site
     pdfjsLib.getDocument(CAMINHO_DO_PDF).promise
       .then((pdf) => {
         pdfDoc = pdf;
@@ -259,9 +251,9 @@
       })
       .catch((err) => {
         statusMsg.innerHTML = `
-          Não foi possível abrir <strong>${CAMINHO_DO_PDF}</strong>.<br><br>
+          Não foi possível abrir <strong>${CAMINHO_DO_PDF}</strong>.<br>
           <span style="color: #8892b0; font-size: 0.9rem;">
-            Certifique-se de que o arquivo está na mesma pasta do <code>index.html</code> e rode via servidor local (ex: Live Server no VS Code) ou hospedagem web.
+            Verifique se você abriu o site via servidor local (ex: Live Server no VS Code) e não direto pelo duplo clique (file://).
           </span>`;
         console.error(err);
       });
@@ -359,3 +351,5 @@
       }
     });
   </script>
+</body>
+</html>
