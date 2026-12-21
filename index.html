@@ -235,7 +235,7 @@
     // =====================================================================
     // COLOQUE O NOME DO SEU ARQUIVO PDF AQUI (na mesma pasta do index.html)
     // =====================================================================
-    const CAMINHO_DO_PDF = 'documento.pdf'; 
+    const CAMINHO_DO_PDF = 'texto_tecnologico.pdf'; 
 
     pdfjsLib.GlobalWorkerOptions.workerSrc = 
       'https://cloudflare.com';
@@ -252,7 +252,7 @@
     document.getElementById('download-link').href = CAMINHO_DO_PDF;
 
     // Carrega o PDF automaticamente ao abrir o site
-    pdfjsLib.getDocument(texto_tecnologico.pdf).promise
+    pdfjsLib.getDocument(CAMINHO_DO_PDF).promise
       .then((pdf) => {
         pdfDoc = pdf;
         statusMsg.style.display = 'none';
