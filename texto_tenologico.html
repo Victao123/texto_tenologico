@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O Tempo, a Computação e o Fóton</title>
+  
+  <!-- Biblioteca PDF.js (Mozilla) -->
+  <script src="https://cloudflare.com"></script>
+  
+  <!-- Fonte moderna -->
+  <link href="https://googleapis.com" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #071322;
+      --bg-panel: #0d2137;
+      --bg-card: #112a46;
+      --aqua: #00bfa6;
+      --aqua-hover: #00d9bd;
+      --text-main: #e6f1ff;
+      --text-muted: #8892b0;
+      --border-color: rgba(0, 191, 166, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Cabeçalho / Barra Superior */
+    header {
+      background: linear-gradient(90deg, var(--bg-panel) 0%, #0a192f 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 10;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--aqua);
+      box-shadow: 0 0 10px var(--aqua);
+    }
+
+    .brand span {
+      color: var(--aqua);
+    }
+
+    /* Controles de Navegação e Zoom */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    button, .download-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: rgba(0, 191, 166, 0.15);
+      border-color: var(--aqua);
+      color: var(--aqua);
+    }
+
+    .download-btn {
+      background: var(--aqua);
+      color: #04151f;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0, 191, 166, 0.25);
+    }
+
+    .download-btn:hover {
+      background: var(--aqua-hover);
+      transform: translateY(-1px);
+    }
+
+    .divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border-color);
+      margin: 0 4px;
+    }
+
+    .page-info, .zoom-info {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      min-width: 75px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Área de Leitura */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 20px;
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(0, 102, 178, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 30%, rgba(0, 191, 166, 0.10), transparent 35%);
+      scroll-behavior: smooth;
+    }
+
+    main::-webkit-scrollbar {
+      width: 8px;
+    }
+    main::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+    main::-webkit-scrollbar-thumb {
+      background: #1d3b5c;
+      border-radius: 4px;
+    }
+    main::-webkit-scrollbar-thumb:hover {
+      background: var(--aqua);
+    }
+
+    #pdf-container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .pdf-page-wrapper {
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #fff;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .status-msg {
+      margin: auto;
+      color: var(--aqua);
+      font-size: 1rem;
+      text-align: center;
+      padding: 20px;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-wrap: wrap;
+        padding: 10px 14px;
+      }
+      .brand-subtitle {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>Física, Tempo & <span>Fotônica</span></div>
+    </div>
+
+    <div class="controls">
+      <button id="prev-page" title="Página Anterior">◀</button>
+      <span class="page-info" id="page-indicator">Pág 1 / --</span>
+      <button id="next-page" title="Próxima Página">▶</button>
+      
+      <div class="divider"></div>
+      
+      <button id="zoom-out" title="Diminuir Zoom">−</button>
+      <span class="zoom-info" id="zoom-indicator">100%</span>
+      <button id="zoom-in" title="Aumentar Zoom">+</button>
+    </div>
+
+    <!-- Botão opcional para o visitante baixar o PDF -->
+    <a id="download-link" href="documento.pdf" download class="download-btn">
+      Baixar PDF
+    </a>
+  </header>
+
+  <main id="viewer-area">
+    <div class="status-msg" id="status-msg">Carregando documento...</div>
+    <div id="pdf-container"></div>
+  </main>
+
+  <script>
+    // =====================================================================
+    // COLOQUE O NOME DO SEU ARQUIVO PDF AQUI (na mesma pasta do index.html)
+    // =====================================================================
+    const CAMINHO_DO_PDF = 'documento.pdf'; 
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 
+      'https://cloudflare.com';
+
+    let pdfDoc = null;
+    let currentScale = 1.25;
+    let currentPage = 1;
+
+    const pdfContainer = document.getElementById('pdf-container');
+    const viewerArea = document.getElementById('viewer-area');
+    const pageIndicator = document.getElementById('page-indicator');
+    const zoomIndicator = document.getElementById('zoom-indicator');
+    const statusMsg = document.getElementById('status-msg');
+    document.getElementById('download-link').href = CAMINHO_DO_PDF;
+
+    // Carrega o PDF automaticamente ao abrir o site
+    pdfjsLib.getDocument(texto_tecnologico.pdf).promise
+      .then((pdf) => {
+        pdfDoc = pdf;
+        statusMsg.style.display = 'none';
+        updateUI();
+        renderAllPages();
+      })
+      .catch((err) => {
+        statusMsg.innerHTML = `
+          Não foi possível abrir <strong>${CAMINHO_DO_PDF}</strong>.<br><br>
+          <span style="color: #8892b0; font-size: 0.9rem;">
+            Certifique-se de que o arquivo está na mesma pasta do <code>index.html</code> e rode via servidor local (ex: Live Server no VS Code) ou hospedagem web.
+          </span>`;
+        console.error(err);
+      });
+
+    async function renderAllPages() {
+      pdfContainer.innerHTML = '';
+      const outputScale = window.devicePixelRatio || 1;
+
+      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
+        const viewport = page.getViewport({ scale: currentScale });
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'pdf-page-wrapper';
+        wrapper.dataset.pageNumber = pageNum;
+
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+
+        canvas.width = Math.floor(viewport.width * outputScale);
+        canvas.height = Math.floor(viewport.height * outputScale);
+        canvas.style.width = Math.floor(viewport.width) + 'px';
+        canvas.style.height = Math.floor(viewport.height) + 'px';
+
+        const transform = outputScale !== 1
+          ? [outputScale, 0, 0, outputScale, 0, 0]
+          : null;
+
+        wrapper.appendChild(canvas);
+        pdfContainer.appendChild(wrapper);
+
+        await page.render({
+          canvasContext: context,
+          transform: transform,
+          viewport: viewport
+        }).promise;
+      }
+    }
+
+    function updateUI() {
+      if (!pdfDoc) return;
+      pageIndicator.textContent = `Pág ${currentPage} / ${pdfDoc.numPages}`;
+      zoomIndicator.textContent = `${Math.round((currentScale / 1.25) * 100)}%`;
+    }
+
+    viewerArea.addEventListener('scroll', () => {
+      if (!pdfDoc) return;
+      const wrappers = document.querySelectorAll('.pdf-page-wrapper');
+      const containerTop = viewerArea.getBoundingClientRect().top;
+
+      wrappers.forEach((wrapper) => {
+        const rect = wrapper.getBoundingClientRect();
+        if (rect.top <= containerTop + 150 && rect.bottom >= containerTop + 150) {
+          currentPage = parseInt(wrapper.dataset.pageNumber);
+          updateUI();
+        }
+      });
+    });
+
+    document.getElementById('prev-page').addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        scrollToPage(currentPage);
+      }
+    });
+
+    document.getElementById('next-page').addEventListener('click', () => {
+      if (pdfDoc && currentPage < pdfDoc.numPages) {
+        currentPage++;
+        scrollToPage(currentPage);
+      }
+    });
+
+    function scrollToPage(num) {
+      const target = document.querySelector(`.pdf-page-wrapper[data-page-number="${num}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        updateUI();
+      }
+    }
+
+    document.getElementById('zoom-in').addEventListener('click', () => {
+      if (currentScale < 3.0) {
+        currentScale += 0.25;
+        updateUI();
+        renderAllPages();
+      }
+    });
+
+    document.getElementById('zoom-out').addEventListener('click', () => {
+      if (currentScale > 0.5) {
+        currentScale -= 0.25;
