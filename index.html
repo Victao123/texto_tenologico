@@ -6,10 +6,16 @@
   <title>O Tempo, a Computação e o Fóton</title>
   
   <!-- Biblioteca PDF.js completa -->
-  <script src="https://cloudflare.com"></script>
+<!-- 1. Carrega a biblioteca principal do PDF.js (v3.11.174) -->
+<script src="https://cloudflare.com"></script>
+
+<!-- 2. Configura o Worker antes de abrir o PDF -->
 <script>
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
 </script>
+
+<!-- 3. Seu código que usa pdfjsLib vem AQUI EMBAIXO -->
+
 
   
   <!-- Fonte moderna -->
